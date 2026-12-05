@@ -1,0 +1,7 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {"label":"Run Quiz Website", "type":"process", "command":"${workspaceFolder}/.venv/bin/python", "args":["run.py"], "windows":{"command":"${workspaceFolder}\\.venv\\Scripts\\python.exe"}, "options":{"cwd":"${workspaceFolder}"}, "problemMatcher":[]},
+    {"label":"Run Quiz Tests", "type":"process", "command":"${workspaceFolder}/.venv/bin/python", "args":["-m","unittest","discover","-s","tests","-v"], "windows":{"command":"${workspaceFolder}\\.venv\\Scripts\\python.exe"}, "options":{"cwd":"${workspaceFolder}"}, "problemMatcher":[]}
+  ]
+}

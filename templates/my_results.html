@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block title %}My results{% endblock %}{% block content %}
+<div class="pagehead"><div><div class="eyebrow">STUDENT RESULTS</div><h1>My attempt history</h1><p>Released grades and permitted feedback appear here after your instructor publishes them.</p></div></div>
+<section class="panel"><div class="cardlist">{% for a in attempts %}<div class="listcard"><div><strong>{{a.course_code}} · {{a.quiz_title}}</strong><small>Attempt #{{a.id}} · {{a.state}} · {{'Released' if a.released_at else 'Awaiting release'}}</small></div>
+<a class="button small" href="{{'/attempt/'~a.id if a.state=='active' else '/results/'~a.id}}">{{'Resume' if a.state=='active' else 'View status / result'}}</a></div>{% else %}<p class="empty">You have no recorded attempts yet.</p>{% endfor %}</div></section>{% endblock %}

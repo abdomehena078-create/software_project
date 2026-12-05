@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% block title %}My quizzes{% endblock %}{% block content %}
+<div class="pagehead"><div><div class="eyebrow">STUDENT DASHBOARD</div><h1>My assessments</h1><p>Open your assigned quizzes, recover an attempt, and review released scores.</p></div></div>
+{% if released %}<div class="alert info" role="status"><strong>Results available:</strong>
+{% for r in released %}<a href="/results/{{r.id}}">{{r.title}} (attempt #{{r.id}})</a>{% if not loop.last %} · {% endif %}{% endfor %}</div>{% endif %}
+<div class="grid two">{% for q in quizzes %}<article class="panel quiz-card"><div class="card-overline">{{q.course_code}} · {{q.course_title}}</div><h2>{{q.title}}</h2><p class="muted">{{q.duration}} minutes · {{q.used}} / {{q.attempt_limit}} attempts used</p>
+<div class="meta"><div><small>OPENS UTC</small><strong>{{q.opens_at[:16]}}</strong></div><div><small>CLOSES UTC</small><strong>{{q.closes_at[:16]}}</strong></div></div>
+<div class="bottomrow"><span class="tag {{q.window_status}}">{{'submitted' if q.used and not q.active_attempt else q.window_status}}</span>
+{% if q.active_attempt %}<a class="button primary" href="/attempt/{{q.active_attempt}}">Resume attempt</a>
+{% elif q.window_status=='open' and q.used<q.attempt_limit %}<form method="post" action="/quizzes/{{q.id}}/start"><input type="hidden" name="_csrf" value="{{csrf}}"><button class="primary">Start quiz</button></form>
+{% else %}<span class="muted">{{'Attempt limit reached' if q.used>=q.attempt_limit else 'Not currently open'}}</span>{% endif %}</div></article>
+{% else %}<section class="panel"><h2>No eligible quizzes</h2><p class="muted">Ask your instructor to check your enrollment and quiz schedule.</p></section>{% endfor %}</div>{% endblock %}
