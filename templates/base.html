@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Online Quiz{% endblock %} | CSAI203</title><link rel="stylesheet" href="/static/style.css">
+</head><body>
+<header class="header"><div class="topbar"><a class="brand" href="/">◈ QUIZ<span>LAB</span></a>
+<nav class="nav" aria-label="Main navigation">{% if user %}
+{% if user.role=='student' %}<a href="/my/quizzes">My quizzes</a><a href="/my/results">My results</a>{% else %}<a href="/courses">Courses</a>{% endif %}
+{% if user.role=='admin' %}<a href="/admin">Administration</a>{% endif %}
+<span class="muted nav-name">{{user.full_name}} · {{user.role}}</span>
+<form method="post" action="/logout" class="inline"><input type="hidden" name="_csrf" value="{{csrf}}"><button class="text-button" type="submit">Sign out</button></form>
+{% else %}<a href="/login">Sign in</a>{% endif %}</nav></div></header>
+<main class="container">{% if notice %}<div class="alert info" role="status">{{notice}}</div>{% endif %}
+{% block content %}{% endblock %}</main>
+<footer class="footer">CSAI203 educational reference · Demo data only · Not a submission-ready academic deliverable</footer>
+<script src="/static/app.js" defer></script>
+{% block scripts %}{% endblock %}
+</body></html>

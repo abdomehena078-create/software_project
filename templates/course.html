@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% block title %}{{course.code}}{% endblock %}{% block content %}
+<a class="back" href="/courses">← All courses</a><div class="pagehead"><div><div class="eyebrow">{{course.term}}</div><h1>{{course.code}} <span class="tag {{course.status}}">{{course.status}}</span></h1><p>{{course.title}}</p></div>
+<div class="actions"><a class="button" href="/courses/{{course.id}}/audit">Audit log</a><a class="button" href="/courses/{{course.id}}/questions">Question bank</a><a class="button primary" href="/courses/{{course.id}}/quizzes">Quizzes & reports</a></div></div>
+<div class="grid two"><section class="panel"><h2>Course settings</h2><form method="post" action="/courses/{{course.id}}/edit"><input type="hidden" name="_csrf" value="{{csrf}}">
+<label>Code<input name="code" value="{{course.code}}" required></label><label>Title<input name="title" value="{{course.title}}" required></label><label>Term<input name="term" value="{{course.term}}" required></label>
+<button>Save details</button></form><form method="post" action="/courses/{{course.id}}/toggle" class="spaced"><input type="hidden" name="_csrf" value="{{csrf}}">
+<button class="warning">{{'Archive course' if course.status=='active' else 'Reopen course'}}</button></form></section>
+<section class="panel"><h2>Enrollment roster</h2><form method="post" action="/courses/{{course.id}}/roster/add"><input type="hidden" name="_csrf" value="{{csrf}}">
+<label>Student email<input name="email" type="email" placeholder="student@demo.edu" list="student-mails" required><datalist id="student-mails">{% for s in students %}<option value="{{s.email}}">{{s.full_name}}</option>{% endfor %}</datalist></label><button>Add / restore enrollment</button></form>
+<div class="spaced"><h3>CSV roster</h3><p class="muted">UTF-8 CSV with an email column (max 500 rows, 1 MB). Existing active student accounts only.</p>
+{% if course.status=='active' %}<form method="post" enctype="multipart/form-data" action="/courses/{{course.id}}/roster/import"><input type="hidden" name="_csrf" value="{{csrf}}"><label>Roster CSV<input type="file" name="file" accept=".csv,text/csv" required></label><button>Import student roster CSV</button></form>{% endif %}
+<a class="button spaced" href="/courses/{{course.id}}/roster/export">Export student roster CSV</a></div>
+{% if rosters %}<div class="cardlist spaced">{% for e in rosters %}<div class="listcard"><div><strong>{{e.full_name}}</strong><small>{{e.email}} · {{e.status}}</small></div>{% if e.status=='active' %}
+<form method="post" action="/courses/{{course.id}}/roster/{{e.student_id}}/remove"><input type="hidden" name="_csrf" value="{{csrf}}"><button class="tiny warning">Remove</button></form>{% endif %}</div>{% endfor %}</div>
+{% else %}<p class="empty">No students enrolled yet.</p>{% endif %}</section></div>{% endblock %}

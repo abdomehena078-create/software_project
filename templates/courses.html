@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block title %}Courses{% endblock %}{% block content %}
+<div class="pagehead"><div><div class="eyebrow">INSTRUCTOR WORKSPACE</div><h1>Courses</h1><p>Manage courses, enrollment rosters, question banks, quizzes and reports.</p></div></div>
+<div class="grid two"><section class="panel"><h2>Your courses</h2>
+{% if courses %}<div class="cardlist">{% for c in courses %}<a class="listcard" href="/courses/{{c.id}}"><div><strong>{{c.code}} · {{c.title}}</strong><small>{{c.term}} · {{c.instructor}}</small></div><span class="tag {{c.status}}">{{c.status}}</span></a>{% endfor %}</div>
+{% else %}<p class="empty">No courses yet.</p>{% endif %}</section>
+<section class="panel"><h2>Create course</h2><form method="post" action="/courses/new"><input type="hidden" name="_csrf" value="{{csrf}}">
+<div class="grid two"><label>Code<input name="code" required placeholder="CSAI203"></label><label>Term<input name="term" required placeholder="Fall 2026"></label></div>
+<label>Course title<input name="title" required placeholder="Introduction to Software Engineering"></label>
+{% if user.role=='admin' %}<label>Instructor<select name="instructor_id" required>{% for t in teachers %}<option value="{{t.id}}">{{t.full_name}}</option>{% endfor %}</select></label>{% endif %}
+<button class="primary">Create course</button></form></section></div>{% endblock %}

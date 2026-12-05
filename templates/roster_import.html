@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block title %}Roster import{% endblock %}{% block content %}
+<a class="back" href="/courses/{{course.id}}">← Back to {{course.code}}</a>
+<section class="panel"><h1>Roster import results</h1><p>{{summary.imported}} imported · {{summary.skipped}} skipped · {{summary.error}} errors</p>
+<div style="overflow-x:auto"><table><thead><tr><th>Row</th><th>Email</th><th>Status</th><th>Message</th></tr></thead><tbody>{% for r in rows %}<tr><td>{{r.row}}</td><td>{{r.email}}</td><td>{{r.status}}</td><td>{{r.message}}</td></tr>{% endfor %}</tbody></table></div>
+<a class="button primary spaced" href="/courses/{{course.id}}">View updated roster</a></section>{% endblock %}

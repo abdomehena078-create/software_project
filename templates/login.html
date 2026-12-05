@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}Sign in{% endblock %}{% block content %}
+<div class="login-grid"><div><div class="eyebrow">ONLINE QUIZ & AUTO-GRADING</div><h1>Assessment that<br><em>just works.</em></h1><p class="lead">A demonstration of timed assessments, saved answers, grading and result reporting.</p>
+<div class="feature-grid"><span>✓ Role-based permissions</span><span>✓ Server-side timing</span><span>✓ Autosave & recovery</span><span>✓ Objective & written grading</span></div>
+</div><div class="panel login-panel"><h2>Welcome back</h2><p class="muted">Sign in using one of the sample accounts.</p>
+{% if error_msg %}<div class="alert danger" role="alert">{{error_msg}}</div>{% endif %}
+<form method="post" action="/login"><input type="hidden" name="_csrf" value="{{csrf}}"><label>University email<input name="email" type="email" autocomplete="username" placeholder="student@demo.edu" required></label>
+<label>Password<input name="password" type="password" autocomplete="current-password" required></label><button type="submit" class="primary full">Sign in</button></form>
+<div class="demo"><strong>Demo accounts</strong><p><b>Student</b> student@demo.edu / Student123!</p><p><b>Instructor</b> instructor@demo.edu / Teacher123!</p><p><b>Admin</b> admin@demo.edu / Admin123!</p></div></div></div>
+{% endblock %}
