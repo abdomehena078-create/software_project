@@ -1,12 +1,6 @@
 'use strict';
+// Part 3 - exam attempt page: countdown timer, autosave and submit.
 (() => {
-  const qtype = document.querySelector('#qtype');
-  if (qtype) {
-    const refresh = () => document.querySelectorAll('[data-type]').forEach(el => {
-      el.hidden = !el.dataset.type.split(' ').includes(qtype.value);
-    });
-    qtype.addEventListener('change', refresh); refresh();
-  }
   const app = document.querySelector('#quiz-app');
   if (!app) return;
   const token = app.dataset.csrf;

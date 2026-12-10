@@ -1,15 +1,17 @@
 """Framework-independent tests for new bonus services on temporary SQLite."""
 import csv, io, tempfile, unittest
 from pathlib import Path
-from src import models as m, bonus
+from models import bonus
+import models as m
+from database import connection as dbc
 
 class BonusServiceTests(unittest.TestCase):
     def setUp(self):
-        self.tmp=tempfile.TemporaryDirectory(); self.old=m.DB_PATH
-        m.DB_PATH=Path(self.tmp.name)/'test.sqlite3';m.init_db()
+        self.tmp=tempfile.TemporaryDirectory(); self.old=dbc.DB_PATH
+        dbc.DB_PATH=Path(self.tmp.name)/'test.sqlite3';m.init_db()
         self.course=m.execute("INSERT INTO courses(code,title,term,instructor_id) VALUES('CS102','Other','Fall',2)")
     def tearDown(self):
-        m.DB_PATH=self.old; self.tmp.cleanup()
+        dbc.DB_PATH=self.old; self.tmp.cleanup()
     def test_import_repeat_restore_and_export(self):
         raw=b'email,full_name\nstudent@demo.edu,ignored\nSTUDENT@demo.edu,duplicate\nunknown@demo.edu,missing\nadmin@demo.edu,wrong role\n'
         summary,rows=bonus.import_roster(self.course,raw,2)

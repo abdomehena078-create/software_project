@@ -1,7 +1,7 @@
 """Bonus application services; share the existing SQLite schema and transactions."""
 import csv, io
 from datetime import date
-from . import models as m
+import models as m
 
 class BonusError(ValueError):
     pass

@@ -1,19 +1,22 @@
 """End-to-end Flask bonus route and access tests (requires Flask)."""
 import io, re, csv, tempfile, unittest
 from pathlib import Path
-from src.controllers import app, LOGIN_FAILURES, expire_overdue
-from src import models as m
+from app import app
+from controllers.auth_controller import LOGIN_FAILURES
+from controllers.exam_controller import expire_overdue
+import models as m
+from database import connection as dbc
 
 class BonusHTTPTests(unittest.TestCase):
     def setUp(self):
-        self.tmp=tempfile.TemporaryDirectory();self.old=m.DB_PATH
-        m.DB_PATH=Path(self.tmp.name)/'test.sqlite3';m.init_db()
+        self.tmp=tempfile.TemporaryDirectory();self.old=dbc.DB_PATH
+        dbc.DB_PATH=Path(self.tmp.name)/'test.sqlite3';m.init_db()
         LOGIN_FAILURES.clear();app.config.update(TESTING=True);self.c=app.test_client()
         self.target=m.execute("INSERT INTO courses(code,title,term,instructor_id) VALUES('TARGET','Target','Fall',2)")
         teacher=m.execute("INSERT INTO users(full_name,email,password_hash,role) VALUES('Other Teacher','other@demo.edu',?,'instructor')",(m.password_hash('Other123!'),))
         self.foreign=m.execute("INSERT INTO courses(code,title,term,instructor_id) VALUES('PRIVATE','Private','Fall',?)",(teacher,))
     def tearDown(self):
-        m.DB_PATH=self.old;self.tmp.cleanup()
+        dbc.DB_PATH=self.old;self.tmp.cleanup()
     def login(self,mail='instructor@demo.edu',pw='Teacher123!'):
         with self.c.session_transaction() as s:s.clear()
         html=self.c.get('/login').get_data(as_text=True)
