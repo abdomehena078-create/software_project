@@ -2,7 +2,7 @@
 import json, re, tempfile, unittest
 from pathlib import Path
 from datetime import datetime,timezone,timedelta
-from src import models as m
+from src.models import database as m
 from src.controllers import app, LOGIN_FAILURES
 
 class QuizFlowTests(unittest.TestCase):

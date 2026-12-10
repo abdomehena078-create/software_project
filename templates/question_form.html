@@ -9,3 +9,4 @@
 <div data-type="boolean"><label>True / False correct answer<select name="boolean_key"><option value="0" {% if not question or (question.answer_key|fromjson)==[0] %}selected{% endif %}>True</option><option value="1" {% if question and (question.answer_key|fromjson)==[1] %}selected{% endif %}>False</option></select></label></div>
 <div data-type="written"><label>Grading rubric<textarea name="rubric" rows="4" placeholder="Criteria for instructor grading">{{question.rubric if question else ''}}</textarea></label></div>
 <button class="primary">Save question</button></form></section>{% endblock %}
+{% block scripts %}<script src="/static/question_form.js" defer></script>{% endblock %}

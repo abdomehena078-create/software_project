@@ -7,3 +7,4 @@ instance/*.sqlite3-*
 instance/.cookie_secret
 .DS_Store
 .env
+DEMO_SETUP.txt

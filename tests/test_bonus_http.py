@@ -2,7 +2,7 @@
 import io, re, csv, tempfile, unittest
 from pathlib import Path
 from src.controllers import app, LOGIN_FAILURES, expire_overdue
-from src import models as m
+from src.models import database as m
 
 class BonusHTTPTests(unittest.TestCase):
     def setUp(self):

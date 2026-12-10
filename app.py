@@ -1,7 +1,7 @@
-"""Run the local Flask reference: python run.py."""
+"""Run the local Flask app: python app.py."""
 import os
 from src.controllers import app, start_deadline_worker
-from src import models as m
+from src.models import database as m
 
 if __name__ == '__main__':
     m.init_db(seed=os.environ.get('QUIZ_NO_DEMO')!='1')

@@ -1,7 +1,8 @@
 """Framework-independent tests for new bonus services on temporary SQLite."""
 import csv, io, tempfile, unittest
 from pathlib import Path
-from src import models as m, bonus
+from src import bonus
+from src.models import database as m
 
 class BonusServiceTests(unittest.TestCase):
     def setUp(self):

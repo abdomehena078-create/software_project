@@ -6,7 +6,7 @@ import os, json, sqlite3, hashlib, hmac, secrets
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = Path(os.environ.get('QUIZ_DB', str(ROOT / 'instance' / 'quiz.sqlite3')))
 
 def now():
