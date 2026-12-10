@@ -15,27 +15,39 @@ Online Quiz & Auto-Grading System — CSAI 203 (Team 1)
 
 ## خريطة الملفات (MVC)
 
+```
+software_project/
+├── controllers/   Controller: كل Part له ملف
+├── models/        Model: المستخدمين والـAudit والـSeed والـBonus
+├── database/      الاتصال بقاعدة البيانات والـSchema
+├── views/         View: صفحات HTML (Jinja2)
+├── static/        CSS و JavaScript
+├── tests/  docs/  deployment/
+├── app.py         نقطة التشغيل
+└── config.py      الإعدادات
+```
+
 | File | Part |
 |---|---|
-| `src/core/app.py`، `src/core/permissions.py`، `src/core/views.py` | 1 |
-| `src/controllers/auth_controller.py`، `src/controllers/admin_controller.py` | 1 |
-| `src/models/database.py`، `app.py`، `pytest.ini`، `static/style.css` | 1 |
-| `templates/base.html`، `login.html`، `admin.html`، `error.html` | 1 |
+| `app.py`، `config.py`، `pytest.ini` | 1 |
+| `controllers/helpers.py`، `middleware.py`، `auth_controller.py`، `admin_controller.py` | 1 |
+| `database/`، `models/user.py`، `models/audit.py`، `models/seed.py` | 1 |
+| `views/base.html`، `login.html`، `admin.html`، `error.html`، `static/style.css` | 1 |
 | `tests/test_app.py`، `.github/`، `requirements.txt`، `deployment/` | 1 |
-| `src/controllers/instructor_controller.py` | 2 |
-| `templates/courses.html`، `course.html`، `questions.html`، `question_form.html`، `quizzes.html`، `quiz_edit.html` | 2 |
+| `controllers/instructor_controller.py` | 2 |
+| `views/courses.html`، `course.html`، `questions.html`، `question_form.html`، `quizzes.html`، `quiz_edit.html` | 2 |
 | `static/question_form.js` | 2 |
-| `src/controllers/exam_controller.py` | 3 |
-| `templates/my_quizzes.html`، `attempt.html`، `grading.html`، `my_results.html`، `result.html` | 3 |
+| `controllers/exam_controller.py` | 3 |
+| `views/my_quizzes.html`، `attempt.html`، `grading.html`، `my_results.html`، `result.html` | 3 |
 | `static/app.js` | 3 |
-| `src/bonus.py`، `src/controllers/bonus_controller.py` | 4 |
-| `templates/audit.html`، `roster_import.html`، `reports.html` | 4 |
+| `models/bonus.py`، `controllers/bonus_controller.py` | 4 |
+| `views/audit.html`، `roster_import.html`، `reports.html` | 4 |
 | `tests/test_bonus_http.py`، `tests/test_bonus_services.py` | 4 |
 
 ## قواعد الشغل
 
 - كل واحد يعدّل ملفات الـPart بتاعه بس، وعلى الـBranch بتاعه بس.
-- الدوال المشتركة (`must`, `form`, `positive`, `course_rights`, `quiz_rights`) في `src/core/permissions.py` — أي تغيير فيها يمر على Saeed.
+- الدوال المشتركة (`must`, `form`, `positive`, `course_rights`, `quiz_rights`) في `controllers/helpers.py` — أي تغيير فيها يمر على Saeed.
 - بعد الشغل: Pull Request إلى `main` مع وصف واضح، ومنمسحش أي Branch بعد الـMerge.
 - قبل أي Pull Request شغّل: `python -m unittest discover -s tests -v`.
 

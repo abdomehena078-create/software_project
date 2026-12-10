@@ -6,11 +6,11 @@ result release and the student's results view.
 """
 import json, random, secrets, math, threading, logging
 from datetime import datetime, timezone, timedelta
-from flask import request, session, g, jsonify
-from ..models import database as m
-from ..core.app import app
-from ..core.views import page, go, error
-from ..core.permissions import must, form, course_rights, quiz_rights
+from flask import Blueprint, request, session, g, jsonify
+import models as m
+from controllers.helpers import page, go, error, must, form, course_rights, quiz_rights
+
+bp = Blueprint('exam', __name__)
 
 def JSONResponse(data,status_code=200):
     return jsonify(data),status_code
@@ -85,7 +85,7 @@ def start_deadline_worker():
     threading.Thread(target=work,daemon=True,name='quiz-deadlines').start()
     return stop
 
-@app.get('/my/quizzes')
+@bp.get('/my/quizzes')
 def my_quizzes():
     u=must(request,'student')
     rows=m.query('''SELECT q.*,c.code course_code,c.title course_title,
@@ -101,7 +101,7 @@ def my_quizzes():
                          WHERE e.student_id=? AND a.released_at IS NOT NULL ORDER BY a.released_at DESC LIMIT 3''',(u['id'],))
     return page(request,'my_quizzes.html',quizzes=rows,released=released)
 
-@app.get('/my/results')
+@bp.get('/my/results')
 def my_results():
     u=must(request,'student')
     rows=m.query('''SELECT a.id,a.state,a.score,a.released_at,a.submitted_at,q.title quiz_title,c.code course_code
@@ -110,7 +110,7 @@ def my_results():
                     WHERE e.student_id=? ORDER BY a.id DESC''',(u['id'],))
     return page(request,'my_results.html',attempts=rows)
 
-@app.post('/quizzes/<int:quiz_id>/start')
+@bp.post('/quizzes/<int:quiz_id>/start')
 def start(quiz_id):
     u=must(request,'student');form(request)
     with m.conn() as db:
@@ -142,7 +142,7 @@ def start(quiz_id):
         m.audit(db,u['id'],'attempt.start',f'attempt:{attempt}')
     return go(f'/attempt/{attempt}')
 
-@app.get('/attempt/<int:attempt_id>')
+@bp.get('/attempt/<int:attempt_id>')
 def attempt_page(attempt_id):
     a=attempt_row(attempt_id);owner_attempt(request,a);if_expired(attempt_id);a=attempt_row(attempt_id)
     if a['state']!='active':return go(f'/results/{attempt_id}')
@@ -157,7 +157,7 @@ def attempt_page(attempt_id):
         order=json.loads(x['choice_order']);x['choices']=[x['choices'][i] for i in order]
     return page(request,'attempt.html',attempt=a,items=rows,deadline=a['deadline'])
 
-@app.post('/attempt/<int:attempt_id>/save')
+@bp.post('/attempt/<int:attempt_id>/save')
 def save(attempt_id):
     a=attempt_row(attempt_id);owner_attempt(request,a)
     if not secrets.compare_digest(request.headers.get('x-csrf-token','').encode('utf-8'),session.get('csrf','').encode('utf-8')):
@@ -207,7 +207,7 @@ def save(attempt_id):
                        (attempt_id,qid,json.dumps(answer),stamp,newrev))
     return JSONResponse({'ok':True,'saved_at':stamp,'revision':newrev})
 
-@app.post('/attempt/<int:attempt_id>/submit')
+@bp.post('/attempt/<int:attempt_id>/submit')
 def submit(attempt_id):
     a=attempt_row(attempt_id);owner_attempt(request,a);form(request)
     with m.conn() as db:
@@ -216,7 +216,7 @@ def submit(attempt_id):
         m.audit(db,g.user['id'],'attempt.submit',f'attempt:{attempt_id}')
     return go(f'/results/{attempt_id}',request,'Submission received.')
 
-@app.get('/grading/<int:quiz_id>')
+@bp.get('/grading/<int:quiz_id>')
 def grading_page(quiz_id):
     q,c=quiz_rights(request,quiz_id)
     rows=m.query('''SELECT a.id attempt_id,a.state,a.score,a.released_at,u.full_name student,
@@ -236,7 +236,7 @@ def grading_page(quiz_id):
             written.append(row)
     return page(request,'grading.html',quiz=q,course=c,attempts=attempts,written=written)
 
-@app.post('/grading/responses/<int:response_id>')
+@bp.post('/grading/responses/<int:response_id>')
 def grade_response(response_id):
     u=must(request,'admin','instructor');f=form(request)
     with m.conn() as db:
@@ -258,7 +258,7 @@ def grade_response(response_id):
         m.audit(db,u['id'],'grade.change',f'response:{response_id}',f'{previous} => {points}')
     return go(f'/grading/{r["quiz_id"]}',request,'Written mark saved.')
 
-@app.post('/quizzes/<int:quiz_id>/release')
+@bp.post('/quizzes/<int:quiz_id>/release')
 def release(quiz_id):
     u=must(request,'admin','instructor');q,c=quiz_rights(request,quiz_id);f=form(request)
     selected=str(f.get('attempt_id','all'))
@@ -282,7 +282,7 @@ def release(quiz_id):
             m.audit(db,u['id'],'grade.release',f'attempt:{a["id"]}')
     return go(f'/grading/{quiz_id}',request,'Results released to students.')
 
-@app.get('/results/<int:attempt_id>')
+@bp.get('/results/<int:attempt_id>')
 def results(attempt_id):
     a=attempt_row(attempt_id);owner_attempt(request,a);if_expired(attempt_id);a=attempt_row(attempt_id)
     if not a['released_at']:

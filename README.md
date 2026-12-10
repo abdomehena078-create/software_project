@@ -17,17 +17,15 @@ A browser-based platform where instructors build question banks and timed quizze
 - [Design Diagrams (draw.io)](docs/phase3_design/CSAI203_Design_Diagrams_Team1.drawio)
 
 ## Repository Structure
-- `docs/` - SRS, design document, diagrams and team division (`docs/team_parts/`)
-- `src/` - source code (MVC)
-  - `controllers/` - Controller layer: routes and request handling
-  - `core/` - Flask app, middleware, permission helpers, view helpers
-  - `models/` - Model layer: SQLite persistence, schema and seed data
-  - `bonus.py` - bonus services (CSV, clone/copy, audit)
-- `templates/` - View layer: Jinja2 pages
+- `controllers/` - Controller layer: Flask blueprints and request handling (one file per team part)
+- `models/` - Model layer: users, audit trail, demo data, bonus services
+- `database/` - SQLite connection helpers and schema
+- `views/` - View layer: Jinja2 pages
 - `static/` - CSS and JavaScript
+- `docs/` - SRS, design document, diagrams and team division (`docs/team_parts/`)
 - `tests/` - test cases
 - `deployment/` - deployment instructions and configuration
-- `app.py` - application entry point
+- `app.py` - application entry point, `config.py` - configuration
 
 ## Setup
 ```

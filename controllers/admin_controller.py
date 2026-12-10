@@ -1,17 +1,17 @@
 """Part 1 - Administration console: list users, create accounts, enable/disable accounts."""
-from flask import request
-from ..models import database as m
-from ..core.app import app
-from ..core.views import page, go, error
-from ..core.permissions import must, form
+from flask import Blueprint, request
+import models as m
+from controllers.helpers import page, go, error, must, form
 
-@app.get('/admin')
+bp = Blueprint('admin', __name__)
+
+@bp.get('/admin')
 def admin_page():
     must(request,'admin');users=m.query('SELECT id,full_name,email,role,status FROM users ORDER BY id')
     audit=m.query('SELECT * FROM audit_events ORDER BY id DESC LIMIT 25')
     return page(request,'admin.html',users=users,audits=audit)
 
-@app.post('/admin/users/create')
+@bp.post('/admin/users/create')
 def admin_create():
     u=must(request,'admin');f=form(request)
     email=str(f.get('email','')).strip().lower();name=str(f.get('full_name','')).strip()
@@ -28,7 +28,7 @@ def admin_create():
         raise
     return go('/admin',request,'User created.')
 
-@app.post('/admin/users/<int:user_id>/toggle')
+@bp.post('/admin/users/<int:user_id>/toggle')
 def admin_toggle(user_id):
     u=must(request,'admin');form(request)
     if user_id==u['id']:error('Cannot disable your current administrator account.')

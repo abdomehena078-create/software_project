@@ -2,21 +2,23 @@
 import json, re, tempfile, unittest
 from pathlib import Path
 from datetime import datetime,timezone,timedelta
-from src.models import database as m
-from src.controllers import app, LOGIN_FAILURES
+import models as m
+from database import connection as dbc
+from app import app
+from controllers.auth_controller import LOGIN_FAILURES
 
 class QuizFlowTests(unittest.TestCase):
     def setUp(self):
         self.tmp=tempfile.TemporaryDirectory()
-        self.old=m.DB_PATH
-        m.DB_PATH=Path(self.tmp.name)/'test.sqlite3'
+        self.old=dbc.DB_PATH
+        dbc.DB_PATH=Path(self.tmp.name)/'test.sqlite3'
         LOGIN_FAILURES.clear()
         m.init_db()
         app.config.update(TESTING=True)
         self.client=app.test_client()
 
     def tearDown(self):
-        m.DB_PATH=self.old
+        dbc.DB_PATH=self.old
         self.tmp.cleanup()
 
     def token(self):

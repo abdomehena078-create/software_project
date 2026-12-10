@@ -1,22 +1,24 @@
 """Part 1 - Authentication: landing redirect, sign in and sign out."""
 import secrets, time
-from flask import request, session, g
-from ..models import database as m
-from ..core.app import app, LOGIN_FAILURES
-from ..core.views import page, go, error
-from ..core.permissions import form
+from flask import Blueprint, request, session, g
+import models as m
+from controllers.helpers import page, go, error, form
 
-@app.get('/')
+bp = Blueprint('auth', __name__)
+
+LOGIN_FAILURES = {}
+
+@bp.get('/')
 def index():
     u=g.user
     if not u: return go('/login')
     return go('/my/quizzes' if u['role']=='student' else '/courses')
 
-@app.get('/login')
+@bp.get('/login')
 def login_page():
     return page(request,'login.html')
 
-@app.post('/login')
+@bp.post('/login')
 def login_post():
     f=form(request)
     email=str(f.get('email','')).strip().lower(); password=str(f.get('password',''))
@@ -32,6 +34,6 @@ def login_post():
     session.update({'uid':u['id'],'seen':time.time(),'csrf':secrets.token_urlsafe(24)})
     return go('/')
 
-@app.post('/logout')
+@bp.post('/logout')
 def logout():
     form(request);session.clear();return go('/login')

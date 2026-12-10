@@ -24,13 +24,13 @@
 
 | File | المسؤولية |
 |---|---|
-| `src/controllers/exam_controller.py` | Exam Engine & Grading |
+| `controllers/exam_controller.py` | Exam Engine & Grading |
 | `static/app.js` | Timer وAutosave وSubmit |
-| `templates/my_quizzes.html` | امتحانات الطالب |
-| `templates/attempt.html` | واجهة حل الامتحان |
-| `templates/grading.html` | التصحيح اليدوي |
-| `templates/my_results.html` | قائمة النتائج |
-| `templates/result.html` | تفاصيل النتيجة |
+| `views/my_quizzes.html` | امتحانات الطالب |
+| `views/attempt.html` | واجهة حل الامتحان |
+| `views/grading.html` | التصحيح اليدوي |
+| `views/my_results.html` | قائمة النتائج |
+| `views/result.html` | تفاصيل النتيجة |
 
 ## أهم الـFunctions
 

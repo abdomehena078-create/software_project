@@ -5,11 +5,11 @@ timing / points / attempt limits, adding questions to a quiz, and publishing.
 """
 import json
 from datetime import datetime, timezone
-from flask import request, g
-from ..models import database as m
-from ..core.app import app
-from ..core.views import page, go, error
-from ..core.permissions import must, form, positive, course_rights, quiz_rights
+from flask import Blueprint, request, g
+import models as m
+from controllers.helpers import page, go, error, must, form, positive, course_rights, quiz_rights
+
+bp = Blueprint('instructor', __name__)
 
 def snapshot(row):
     return json.dumps({k:row[k] for k in ('type','prompt','options','answer_key','rubric','version')})
@@ -21,14 +21,14 @@ def iso(v):
         return dt.astimezone(timezone.utc).replace(microsecond=0).isoformat()
     except (ValueError,TypeError): error('Invalid date/time.')
 
-@app.get('/courses')
+@bp.get('/courses')
 def courses():
     u=must(request,'admin','instructor')
     rows=m.query('SELECT c.*,u.full_name instructor FROM courses c JOIN users u ON c.instructor_id=u.id WHERE (? = \'admin\' OR c.instructor_id=?) ORDER BY c.id DESC',(u['role'],u['id']))
     teachers=m.query("SELECT id,full_name FROM users WHERE role='instructor' AND status='active'")
     return page(request,'courses.html',courses=rows,teachers=teachers)
 
-@app.post('/courses/new')
+@bp.post('/courses/new')
 def course_new():
     u=must(request,'admin','instructor');f=form(request)
     code=str(f.get('code','')).strip().upper();title=str(f.get('title','')).strip();term=str(f.get('term','')).strip()
@@ -44,7 +44,7 @@ def course_new():
         raise
     return go('/courses',request,'Course created.')
 
-@app.get('/courses/<int:course_id>')
+@bp.get('/courses/<int:course_id>')
 def course_detail(course_id):
     c=course_rights(request,course_id)
     rosters=m.query('''SELECT e.*,u.full_name,u.email FROM enrollments e JOIN users u ON e.student_id=u.id
@@ -52,7 +52,7 @@ def course_detail(course_id):
     students=m.query("SELECT id,full_name,email FROM users WHERE role='student' AND status='active' ORDER BY full_name")
     return page(request,'course.html',course=c,rosters=rosters,students=students)
 
-@app.post('/courses/<int:course_id>/edit')
+@bp.post('/courses/<int:course_id>/edit')
 def course_edit(course_id):
     u=must(request,'admin','instructor');c=course_rights(request,course_id);f=form(request)
     code=str(f.get('code','')).strip().upper();title=str(f.get('title','')).strip();term=str(f.get('term','')).strip()
@@ -66,7 +66,7 @@ def course_edit(course_id):
         raise
     return go(f'/courses/{course_id}',request,'Course updated.')
 
-@app.post('/courses/<int:course_id>/toggle')
+@bp.post('/courses/<int:course_id>/toggle')
 def course_toggle(course_id):
     u=must(request,'admin','instructor');c=course_rights(request,course_id);form(request)
     new='archived' if c['status']=='active' else 'active'
@@ -75,7 +75,7 @@ def course_toggle(course_id):
         m.audit(db,u['id'],'course.status',f'course:{course_id}',new)
     return go(f'/courses/{course_id}',request,'Course status updated.')
 
-@app.post('/courses/<int:course_id>/roster/add')
+@bp.post('/courses/<int:course_id>/roster/add')
 def roster_add(course_id):
     u=must(request,'admin','instructor');course_rights(request,course_id);f=form(request)
     student=m.query("SELECT id FROM users WHERE email=? AND role='student' AND status='active'",(str(f.get('email','')).strip().lower(),),one=True)
@@ -88,7 +88,7 @@ def roster_add(course_id):
         m.audit(db,u['id'],'roster.add',f'course:{course_id}',student['id'])
     return go(f'/courses/{course_id}',request,'Student enrolled.')
 
-@app.post('/courses/<int:course_id>/roster/<int:student_id>/remove')
+@bp.post('/courses/<int:course_id>/roster/<int:student_id>/remove')
 def roster_remove(course_id,student_id):
     u=must(request,'admin','instructor');course_rights(request,course_id);form(request)
     with m.conn() as db:
@@ -96,7 +96,7 @@ def roster_remove(course_id,student_id):
         m.audit(db,u['id'],'roster.remove',f'course:{course_id}',student_id)
     return go(f'/courses/{course_id}',request,'Enrollment removed; history preserved.')
 
-@app.get('/courses/<int:course_id>/questions')
+@bp.get('/courses/<int:course_id>/questions')
 def question_list(course_id):
     search,type,topic,status=(request.args.get(k,d) for k,d in [('search',''),('type',''),('topic',''),('status','active')])
     c=course_rights(request,course_id)
@@ -124,11 +124,11 @@ def question_input(f):
         if typ=='single' and len(keys)!=1: error('Single choice needs exactly one answer.')
     return {'type':typ,'prompt':prompt,'topic':topic,'points':points,'rubric':rubric,'options':json.dumps(opts),'answer_key':json.dumps(keys)}
 
-@app.get('/courses/<int:course_id>/questions/new')
+@bp.get('/courses/<int:course_id>/questions/new')
 def question_new_page(course_id):
     return page(request,'question_form.html',course=course_rights(request,course_id),question=None)
 
-@app.post('/courses/<int:course_id>/questions/new')
+@bp.post('/courses/<int:course_id>/questions/new')
 def question_new_post(course_id):
     u=must(request,'admin','instructor');course_rights(request,course_id);f=form(request);data=question_input(f)
     with m.conn() as db:
@@ -137,14 +137,14 @@ def question_new_post(course_id):
         m.audit(db,u['id'],'question.create',f'question:{cur.lastrowid}')
     return go(f'/courses/{course_id}/questions',request,'Question created.')
 
-@app.get('/questions/<int:question_id>/edit')
+@bp.get('/questions/<int:question_id>/edit')
 def question_edit_page(question_id):
     q=m.query('SELECT * FROM questions WHERE id=?',(question_id,),one=True)
     if not q:error('Question not found',404)
     c=course_rights(request,q['course_id'])
     return page(request,'question_form.html',course=c,question=q)
 
-@app.post('/questions/<int:question_id>/edit')
+@bp.post('/questions/<int:question_id>/edit')
 def question_edit_post(question_id):
     q=m.query('SELECT * FROM questions WHERE id=?',(question_id,),one=True)
     if not q:error('Question not found',404)
@@ -167,7 +167,7 @@ def question_edit_post(question_id):
         m.audit(db,u['id'],'question.edit',f'question:{question_id}',f'new:{target}')
     return go(f'/courses/{q["course_id"]}/questions',request,'Saved. Published versions remain unchanged.')
 
-@app.post('/questions/<int:question_id>/archive')
+@bp.post('/questions/<int:question_id>/archive')
 def question_archive(question_id):
     q=m.query('SELECT * FROM questions WHERE id=?',(question_id,),one=True)
     if not q:error('Not found',404)
@@ -177,7 +177,7 @@ def question_archive(question_id):
         m.audit(db,u['id'],'question.archive',f'question:{question_id}')
     return go(f'/courses/{q["course_id"]}/questions')
 
-@app.get('/courses/<int:course_id>/quizzes')
+@bp.get('/courses/<int:course_id>/quizzes')
 def quiz_list(course_id):
     c=course_rights(request,course_id)
     rows=m.query('''SELECT q.*,(SELECT COUNT(*) FROM quiz_questions WHERE quiz_id=q.id) item_count
@@ -194,7 +194,7 @@ def quiz_data(f):
     if release not in ('manual','immediate'):error('Invalid release policy')
     return title,str(f.get('instructions','')),opens,closes,duration,limit,release,int(f.get('shuffle_questions')=='on'),int(f.get('shuffle_choices')=='on')
 
-@app.post('/courses/<int:course_id>/quizzes/new')
+@bp.post('/courses/<int:course_id>/quizzes/new')
 def quiz_new(course_id):
     u=must(request,'admin','instructor');course_rights(request,course_id);f=form(request)
     data=quiz_data(f)
@@ -204,7 +204,7 @@ def quiz_new(course_id):
         m.audit(db,u['id'],'quiz.create',f'quiz:{cur.lastrowid}')
     return go(f'/quizzes/{cur.lastrowid}/edit',request,'Quiz draft created. Add questions and publish.')
 
-@app.get('/quizzes/<int:quiz_id>/edit')
+@bp.get('/quizzes/<int:quiz_id>/edit')
 def quiz_edit_page(quiz_id):
     q,c=quiz_rights(request,quiz_id)
     items=m.query('''SELECT qq.*,json_extract(qq.snapshot,'$.prompt') prompt,json_extract(qq.snapshot,'$.type') type FROM quiz_questions qq
@@ -212,7 +212,7 @@ def quiz_edit_page(quiz_id):
     bank=m.query("SELECT id,prompt,points,type FROM questions WHERE course_id=? AND status='active' ORDER BY id DESC",(c['id'],))
     return page(request,'quiz_edit.html',quiz=q,course=c,items=items,bank=bank)
 
-@app.post('/quizzes/<int:quiz_id>/settings')
+@bp.post('/quizzes/<int:quiz_id>/settings')
 def quiz_settings(quiz_id):
     u=must(request,'admin','instructor');q,c=quiz_rights(request,quiz_id);f=form(request)
     if q['status']=='published':error('Published settings locked to preserve active attempts. Create a new quiz version.')
@@ -223,7 +223,7 @@ def quiz_settings(quiz_id):
         m.audit(db,u['id'],'quiz.settings',f'quiz:{quiz_id}')
     return go(f'/quizzes/{quiz_id}/edit',request,'Settings saved.')
 
-@app.post('/quizzes/<int:quiz_id>/items/add')
+@bp.post('/quizzes/<int:quiz_id>/items/add')
 def quiz_add_item(quiz_id):
     u=must(request,'admin','instructor');q,c=quiz_rights(request,quiz_id);f=form(request)
     if q['status']=='published':error('Published quiz cannot be changed.')
@@ -237,7 +237,7 @@ def quiz_add_item(quiz_id):
         m.audit(db,u['id'],'quiz.item.add',f'quiz:{quiz_id}',qid)
     return go(f'/quizzes/{quiz_id}/edit')
 
-@app.post('/quizzes/<int:quiz_id>/items/<int:item_id>/update')
+@bp.post('/quizzes/<int:quiz_id>/items/<int:item_id>/update')
 def quiz_item_update(quiz_id,item_id):
     u=must(request,'admin','instructor');q,c=quiz_rights(request,quiz_id);f=form(request)
     if q['status']=='published':error('Published quiz cannot be changed.')
@@ -251,7 +251,7 @@ def quiz_item_update(quiz_id,item_id):
         m.audit(db,u['id'],'quiz.item.update',f'quiz:{quiz_id}',action)
     return go(f'/quizzes/{quiz_id}/edit')
 
-@app.post('/quizzes/<int:quiz_id>/publish')
+@bp.post('/quizzes/<int:quiz_id>/publish')
 def quiz_publish(quiz_id):
     u=must(request,'admin','instructor');q,c=quiz_rights(request,quiz_id);form(request)
     if c['status']!='active':error('Archived courses cannot publish quizzes.')

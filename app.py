@@ -1,7 +1,25 @@
-"""Run the local Flask app: python app.py."""
+"""Application entry point: python app.py  (Part 1)."""
 import os
-from src.controllers import app, start_deadline_worker
-from src.models import database as m
+from flask import Flask
+from config import Config
+from controllers import BLUEPRINTS
+from controllers.helpers import register_filters
+from controllers.middleware import register_middleware
+from controllers.exam_controller import start_deadline_worker
+import models as m
+
+
+def create_app():
+    app = Flask(__name__, template_folder=Config.TEMPLATE_FOLDER, static_folder=Config.STATIC_FOLDER)
+    app.config.from_object(Config)
+    register_filters(app)
+    register_middleware(app)
+    for blueprint in BLUEPRINTS:
+        app.register_blueprint(blueprint)
+    return app
+
+
+app = create_app()
 
 if __name__ == '__main__':
     m.init_db(seed=os.environ.get('QUIZ_NO_DEMO')!='1')
