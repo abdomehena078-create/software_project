@@ -3,6 +3,7 @@ import csv, io
 from datetime import date
 import models as m
 
+
 class BonusError(ValueError):
     pass
 
