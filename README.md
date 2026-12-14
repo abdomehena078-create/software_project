@@ -17,20 +17,26 @@ A browser-based platform where instructors build question banks and timed quizze
 - [Design Diagrams (draw.io)](docs/phase3_design/CSAI203_Design_Diagrams_Team1.drawio)
 
 ## Repository Structure
-- `controllers/` - Controller layer: Flask blueprints and request handling (one file per team part)
-- `models/` - Model layer: users, audit trail, demo data, bonus services
-- `database/` - SQLite connection helpers and schema
-- `views/` - View layer: Jinja2 pages
-- `static/` - CSS and JavaScript
+- `src/` - all application code
+  - `src/controllers/` - Controller layer: Flask blueprints and request handling (one file per team part)
+  - `src/models/` - Model layer: users, audit trail, demo data, bonus services
+  - `src/database/` - SQLite connection helpers and schema
+  - `src/views/` - View layer: Jinja2 pages
+  - `src/static/` - CSS and JavaScript
+  - `src/app.py` - application entry point, `src/config.py` - configuration
 - `docs/` - SRS, design document, diagrams and team division (`docs/team_parts/`)
 - `tests/` - test cases
 - `deployment/` - deployment instructions and configuration
-- `app.py` - application entry point, `config.py` - configuration
 
 ## Setup
 ```
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python app.py          # open http://127.0.0.1:8000
-.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python src/app.py          # open http://127.0.0.1:8000
+PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v
 ```
+The application modules live in `src/`, so the run commands put that folder on the import path. `python src/app.py` does this automatically; the tests need `PYTHONPATH=src` (`pytest` picks it up from `pytest.ini`).
+
+## Deployment
+The `Dockerfile` in the repository root builds the app image and runs it with gunicorn.
+`deployment/README.md` has the exact run and deploy steps, and `deployment/docker-compose.yml` starts it with one command.
