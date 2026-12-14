@@ -1,0 +1,18 @@
+services:
+  quiz:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: quiz-app:latest
+    ports:
+      - "8000:8000"
+    environment:
+      QUIZ_SESSION_SECRET: ${QUIZ_SESSION_SECRET:?set QUIZ_SESSION_SECRET before starting}
+      QUIZ_DB: /data/quiz.sqlite3
+      QUIZ_COOKIE_SECURE: ${QUIZ_COOKIE_SECURE:-0}
+    volumes:
+      - quiz-data:/data
+    restart: unless-stopped
+
+volumes:
+  quiz-data:

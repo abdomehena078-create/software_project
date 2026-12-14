@@ -36,3 +36,7 @@ python3 -m venv .venv
 PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v
 ```
 The application modules live in `src/`, so the run commands put that folder on the import path. `python src/app.py` does this automatically; the tests need `PYTHONPATH=src` (`pytest` picks it up from `pytest.ini`).
+
+## Deployment
+The `Dockerfile` in the repository root builds the app image and runs it with gunicorn.
+`deployment/README.md` has the exact run and deploy steps, and `deployment/docker-compose.yml` starts it with one command.
