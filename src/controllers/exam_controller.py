@@ -4,11 +4,12 @@ Eligible quizzes, starting an attempt, countdown deadline, autosave, expiry hand
 background deadline worker, submit, automatic MCQ grading, manual essay grading,
 result release and the student's results view.
 """
-import json, random, secrets, math, threading, logging
+import json, random, secrets, threading, logging
 from datetime import datetime, timezone, timedelta
 from flask import Blueprint, request, session, g, jsonify
 import models as m
 from controllers.helpers import page, go, error, must, form, course_rights, quiz_rights
+from services.grading_strategies import strategy_for
 
 bp = Blueprint('exam', __name__)
 
@@ -43,7 +44,8 @@ def finalize(db, attempt_id):
     score=0; written=False
     for r in rows:
         snap=json.loads(r['snapshot'])
-        if snap['type']=='written':
+        strategy=strategy_for(snap['type'])
+        if strategy.requires_manual_grading:
             written=True
             if not r['response_id']:
                 db.execute('''INSERT INTO responses(attempt_id,quiz_question_id,answer,saved_at)
@@ -52,7 +54,7 @@ def finalize(db, attempt_id):
         ans=json.loads(r['answer']) if r['answer'] else {}
         selected=ans.get('selected',[])
         keys=json.loads(snap['answer_key'])
-        points=float(r['points']) if isinstance(selected,list) and sorted(set(selected))==sorted(set(keys)) else 0.0
+        points=strategy.score(selected,keys,r['points'])
         if r['response_id']:
             db.execute('UPDATE responses SET awarded_points=? WHERE id=?',(points,r['response_id']))
         else:
@@ -247,9 +249,8 @@ def grade_response(response_id):
         if not r:error('Response not found',404)
         course_rights(request,r['course_id'])
         if r['state']!='submitted' or json.loads(r['snapshot'])['type']!='written':error('Not a submitted written response.')
-        try:points=float(f.get('points'))
-        except (ValueError,TypeError):error('Enter a valid score.')
-        if not math.isfinite(points) or points<0 or points>r['points']:error('Score out of range.')
+        try:points=strategy_for('written').validate_score(f.get('points'),r['points'])
+        except ValueError as exc:error(str(exc))
         previous=r['awarded_points'];feedback=str(f.get('feedback',''))[:1500]
         db.execute('UPDATE responses SET awarded_points=?,graded_by=?,graded_at=?,feedback=? WHERE id=?',
                    (points,u['id'],m.now(),feedback,response_id))

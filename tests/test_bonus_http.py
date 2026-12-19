@@ -60,4 +60,16 @@ class BonusHTTPTests(unittest.TestCase):
         self.assertEqual(self.c.get(f'/courses/{self.foreign}/audit').status_code,403)
         self.login('admin@demo.edu','Admin123!');self.assertEqual(self.c.get('/admin/audit/export').status_code,200)
 
+    def test_report_filters_csv_export_and_invalid_filters(self):
+        self.login()
+        report=self.c.get('/reports/1?status=submitted')
+        self.assertEqual(report.status_code,200)
+        self.assertIn('PERFORMANCE ANALYTICS',report.get_data(as_text=True))
+        exported=self.c.get('/reports/1/export?status=submitted')
+        self.assertEqual(exported.status_code,200)
+        self.assertIn('text/csv',exported.mimetype)
+        self.assertIn('Attempt ID,Student,Status',exported.get_data(as_text=True))
+        self.assertEqual(self.c.get('/reports/1?status=unexpected').status_code,400)
+        self.assertEqual(self.c.get('/courses/1/audit?start=bad-date').status_code,400)
+
 if __name__=='__main__':unittest.main()
