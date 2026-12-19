@@ -2,41 +2,39 @@
 
 # Part 2 — Instructor, Course Management & Quiz Builder
 
-**المسؤول:** Mohamed Ismael — **Branch:** `part2-mohamed-instructor-quiz-builder`
+**المسؤول:** Mohamed Ismael
 
-الشخص ده مسؤول عن تجهيز المحتوى التعليمي قبل ما الطالب يبدأ الامتحان.
+يغطي هذا الجزء الأدوات التي يستخدمها المدرّس لإدارة الكورسات والطلاب، وتجهيز بنك الأسئلة والاختبارات قبل إتاحتها للطلاب.
 
 ## المسؤوليات
 
-- Create & Edit Courses.
-- Student Enrollment.
-- Question Bank.
-- إضافة أسئلة MCQ وEssay.
-- تعديل وأرشفة الأسئلة.
-- إنشاء الامتحانات.
-- تحديد وقت الامتحان والدرجات وعدد المحاولات.
-- إضافة الأسئلة للامتحان.
-- Publish Quiz.
+- إنشاء الكورسات وتعديلها وأرشفتها وإعادة تفعيلها.
+- إضافة الطلاب للكورس أو إزالة تسجيلهم مع الاحتفاظ بسجل التسجيل.
+- إدارة بنك الأسئلة: اختيار واحد، اختيارات متعددة، صح أو خطأ، وإجابة كتابية مع rubric للتصحيح.
+- التحقق من بيانات الأسئلة، والبحث والتصفية، وتعديل الأسئلة أو أرشفتها.
+- إنشاء اختبار كمسودة وضبط مواعيد الفتح والإغلاق، والمدة، وحد المحاولات، وسياسة إتاحة النتائج، وترتيب الأسئلة والاختيارات.
+- إضافة أسئلة الاختبار وترتيبها وتحديد درجاتها أو إزالتها.
+- التحقق من إعدادات الاختبار وإجابات الأسئلة الموضوعية قبل النشر. بعد النشر تُقفل إعدادات الاختبار وأسئلته لحماية المحاولات القائمة.
 
-## الملفات المسؤول عنها
+## الملفات
 
-| File | المسؤولية |
+| الملف | ما يقدمه |
 |---|---|
-| `controllers/instructor_controller.py` | إدارة الكورسات والأسئلة والامتحانات |
-| `views/courses.html` | عرض الكورسات |
-| `views/course.html` | تفاصيل الكورس |
-| `views/questions.html` | بنك الأسئلة |
-| `views/question_form.html` | إنشاء وتعديل الأسئلة |
-| `views/quizzes.html` | عرض الامتحانات |
-| `views/quiz_edit.html` | إعداد الامتحان |
-| `static/question_form.js` | الجزء الخاص بتغيير نوع السؤال |
+| `src/controllers/instructor_controller.py` | وظائف إدارة الكورسات والتسجيلات وبنك الأسئلة وإعداد الاختبارات ونشرها |
+| `src/views/courses.html` | قائمة الكورسات |
+| `src/views/course.html` | تفاصيل الكورس وإدارة تسجيل الطلاب |
+| `src/views/questions.html` | بنك أسئلة الكورس |
+| `src/views/question_form.html` | نموذج إنشاء السؤال وتعديله |
+| `src/views/quizzes.html` | قائمة اختبارات الكورس |
+| `src/views/quiz_edit.html` | إعداد الاختبار وإدارة أسئلته |
+| `src/static/question_form.js` | تحديث حقول نموذج السؤال حسب نوعه |
 
-## أهم الـFunctions
+## أهم الوظائف
 
-`course_new()`، `course_edit()`، `course_toggle()`، `roster_add()`، `roster_remove()`، `question_input()`، `question_new_post()`، `question_edit_post()`، `question_archive()`، `quiz_new()`، `quiz_settings()`، `quiz_add_item()`، `quiz_item_update()`، `quiz_publish()`.
+`course_new()، course_edit()، course_toggle()، roster_add()، roster_remove()، question_input()، question_new_post()، question_edit_post()، question_archive()، quiz_new()، quiz_settings()، quiz_add_item()، quiz_item_update()، quiz_publish().`
 
-## هيعمل Demo إزاي؟
+## مسار العرض
 
-يدخل بحساب Mohamed كـInstructor، ويفتح كورس English، ويضيف سؤال جديد، ويعمل Quiz ويحدد وقته ودرجاته، وبعد كده ينشره للطلاب.
+إنشاء كورس، ثم إضافة طالب إليه، ثم إنشاء سؤال مناسب لنوعه، وبعدها إعداد اختبار كمسودة وإضافة السؤال وتحديد الدرجة والوقت. يُنشر الاختبار بعد استيفاء متطلباته.
 
 </div>
