@@ -2,7 +2,7 @@
 
 # تقسيم المشروع على أعضاء الفريق
 
-Online Quiz & Auto-Grading System — CSAI 203 (Team 1)
+Online Quiz & Auto-Grading System — CSAI 203 (Team 11)
 
 كل عضو مسؤول عن مجموعة ملفات مستقلة، وكل واحد بيشتغل على Branch خاص بيه.
 

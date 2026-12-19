@@ -18,8 +18,15 @@ class ManagedConnection(sqlite3.Connection):
             self.close()
 
 def conn():
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(DB_PATH, timeout=15, factory=ManagedConnection)
+    database_path = DB_PATH
+    try:
+        from flask import current_app, has_app_context
+        if has_app_context() and current_app.config.get('DATABASE'):
+            database_path = Path(current_app.config['DATABASE'])
+    except ImportError:
+        pass
+    database_path.parent.mkdir(parents=True, exist_ok=True)
+    db = sqlite3.connect(database_path, timeout=15, factory=ManagedConnection)
     db.row_factory = sqlite3.Row
     db.execute('PRAGMA foreign_keys = ON')
     db.execute('PRAGMA busy_timeout = 15000')
