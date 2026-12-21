@@ -142,6 +142,13 @@ class QuizFlowTests(unittest.TestCase):
         uid=m.query("SELECT id FROM users WHERE email='new@demo.edu'",one=True)['id']
         self.client.post(f'/admin/users/{uid}/toggle',data={'_csrf':token})
         self.assertEqual(m.query('SELECT status FROM users WHERE id=?',(uid,),one=True)['status'],'inactive')
-        self.assertGreater(m.query('SELECT COUNT(*) count FROM audit_events',one=True)['count'],1)
+        events = m.query(
+            'SELECT action, detail FROM audit_events WHERE target=? ORDER BY id',
+            (f'user:{uid}',),
+        )
+        self.assertEqual(
+            [(event['action'], event['detail']) for event in events],
+            [('user.create', 'student'), ('user.status', 'inactive')],
+        )
 
 if __name__=='__main__': unittest.main()
