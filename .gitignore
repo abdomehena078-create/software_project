@@ -6,3 +6,6 @@ instance/
 .DS_Store
 .env
 DEMO_SETUP.txt
+.coverage
+htmlcov/
+*.sqlite3
